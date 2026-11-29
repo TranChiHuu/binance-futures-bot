@@ -16,7 +16,18 @@ def check(name, cond, detail=''):
     print('OK', name, detail)
 
 
+def test_book_fetch_failed():
+    ok = S.book_fetch_failed([], [], [])
+    check('book_ok_empty_lists', ok == [], str(ok))
+    ban = {'err': 'rate_limited', 'http': 418}
+    f = S.book_fetch_failed(ban, [], [])
+    check('book_pos_failed', f == ['positionRisk'], str(f))
+    f = S.book_fetch_failed([{'symbol': 'SEIUSDT'}], ban, None)
+    check('book_orders_algos_failed', f == ['openOrders', 'openAlgoOrders'], str(f))
+
+
 def main():
+    test_book_fetch_failed()
     empty = S.count_slots([], [], CORE, HIGH)
     check('empty core 0', empty['core_used'] == 0)
     check('empty high 0', empty['high_used'] == 0)

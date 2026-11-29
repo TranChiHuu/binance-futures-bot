@@ -207,6 +207,7 @@ if isinstance(pos_raw, list):
             })
 
 orders = safe_call('/fapi/v1/openOrders')
+_orders_raw = orders
 if not isinstance(orders, list): orders = []
 algos = safe_call('/fapi/v1/openAlgoOrders')
 if not isinstance(algos, list):
@@ -220,6 +221,8 @@ if not isinstance(algos, list):
             algos = algos2 if isinstance(algos2, list) else []
         else:
             algos = []
+# 2026-11-29 tighten: a failed book fetch means positions/orders are unknown, not empty -> no new entries
+_book_failed = _slots.book_fetch_failed(pos_raw, _orders_raw, algos if isinstance(algos, list) else None)
 
 # income today
 inc = safe_call('/fapi/v1/income', {'incomeType':'REALIZED_PNL','startTime':DAY_MS,'limit':1000})
@@ -390,7 +393,9 @@ for p in positions:
     if n_tp < 2 and abs(p['amt']) > 0:
         skips.append(f"WARN {sym}: only {n_tp} TP level(s) — should be 2; fix if data allows")
 
-if not positions and not orders and not algos:
+if _book_failed:
+    skips.append(f"Book UNKNOWN: fetch failed for {_book_failed}; not treating as flat")
+elif not positions and not orders and not algos:
     skips.append("Book flat: 0 positions, 0 open orders, 0 algo orders; no SL/TP fix or stale pending")
 
 # Watchers
@@ -722,7 +727,9 @@ for t in top[:5]:
 # Prefer quality; Sunday stricter
 entered = None
 entered_list = []
-if blocked_daily:
+if _book_failed:
+    skips.append(f"Book fetch failed ({', '.join(_book_failed)}) — positions/orders unknown, NO new trades")
+elif blocked_daily:
     skips.append("Daily stop hit — NO new trades")
 elif not slots_ok:
     skips.append(f"Slots full: CORE {core_used}/{MAX_CORE_SLOTS}, HIGH {high_used}/{MAX_HIGH_SLOTS}, total {pos_used}/{MAX_TOTAL_SLOTS} — no new entry")
@@ -1031,6 +1038,8 @@ skip_summary = (
 )
 if positions:
     skip_summary = f"{len(positions)} pos; " + skip_summary
+if _book_failed:
+    skip_summary = "BOOK UNKNOWN (fetch failed); " + skip_summary.replace("Flat; ", "")
 
 result = {
     'ts_saigon': TS,

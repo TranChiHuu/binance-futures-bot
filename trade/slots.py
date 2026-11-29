@@ -170,3 +170,14 @@ def is_correlated(cand_sym, cand_side, held, groups=None):
             if cand_sym in g and osym in g:
                 return True
     return False
+
+
+def book_fetch_failed(pos_raw, orders_raw, algos_raw):
+    """2026-11-29: return names of book endpoints whose fetch failed (not a list).
+    If any failed, positions/orders are UNKNOWN, not empty: callers must block new entries
+    (17:21 run saw 0 positions while 2 were open because positionRisk hit a 418)."""
+    failed = []
+    for name, r in (('positionRisk', pos_raw), ('openOrders', orders_raw), ('openAlgoOrders', algos_raw)):
+        if not isinstance(r, list):
+            failed.append(name)
+    return failed

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-27T00:18:51+07:00",
+  "updated": "2026-11-29T21:15:00+07:00",
   "trades": 10,
   "wins": 4,
   "losses": 6,
@@ -116,11 +116,25 @@
         "Ops: shared box IP (104.28.205.73/.74) got 418 bans at 22:24 (27/11), 01:24, 09:19, 16:23 and rate-limit errors in pos_manage at 00:20, 12:22, 18:23; scans at 00:20, 01:24, 12:22, 18:23 had max score 0.0 (klines likely failed). No runs at 23:xx (27/11), 10:xx, 13:xx, 14:xx, 15:xx; duplicate runs 00:20 x2 and 01:02/01:24. Bot was flat so no harm, but the shared-IP fallback keeps getting banned; Mac tunnel (42.116.x) was up at review time and no ban active."
       ],
       "changes": "tighten: breakout_rules.CLUSTER_MIN_SAME_SIDE=5 + run_hourly SKIP_breakout_cluster; test added"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "daily_self_review",
+      "regime": "BTC choppy, slightly up over 24h: ~59.3k -> 59.6k (OKX 1h data, Binance banned), dump 15:00-17:00 +07 to 58189 then squeeze 20:00 to 60086; ETH 1647 -> 1652. Sunday, very low volume (OKX BTC-SWAP ~3B USD/day on 28-29/11 vs 8-11B on 23-25/11). 4h trend still DN on alts at scan time, but shorts got squeezed at 20:00.",
+      "near_misses": 7,
+      "lessons": [
+        "No bot trades opened or closed. User opened 2 MANUAL shorts at 14:45 (SEI, WIF, override SKIP_breakout_shallow) - excluded from bot stats. Binance not reachable at review (shared IP 104.28.205.73 banned until 22:40 +07, Mac tunnel down), so realized PnL/wallet not verified; last logged wallet 45.479 (17:21), commission -0.32. OKX SEI high 0.03774 at 20:00 > SEI SL 0.03747 (mark-based), so the manual SEI short was very likely stopped (~-11 USDT); WIF ~0.135 vs SL 0.1373, still open on last data. Verify on next reachable run.",
+        "breakout_shallow skipped shorts (OKX 1h follow-up): OP 00:24 (0.59ATR) SL 04:00, MFE 0.09R; TIA 00:24 (0.54ATR) SL 10:00, MFE 0.14R; ARB 00:24 (0.07ATR) MFE 1.19R then SL 20:00; APT 00:24 (0.19ATR) open, MFE 1.21R MAE 0.83R; XRP 15:23 (0.02ATR, score 3.25 < CORE 3.5) SL 20:00; SEI 14:43 (0.47ATR) SL 20:00; WIF 14:43 (0.37ATR) open, MFE 0.68R. Resolved: 0 TP1 / 5 SL. 6th review in a row with no shallow break reaching TP1 -> keep min break 1.0 ATR, no loosening proposal.",
+        "Manual overrides of SKIP_breakout_shallow (SEI/WIF) behaved like the filtered setups: SEI likely SL, WIF below TP1 after 6h. Supports keeping the filter; no rule change from manual trades.",
+        "Safety bug found: 17:21 run logged 'Book flat, 0 positions' while 2 positions were open (uPnL +6.33, avail 6.60) because positionRisk returned 418 and was treated as an empty list. In-run ban flag stopped orders this time, but a non-ban error on the book fetch could free slots and allow a 3rd/4th entry. Tighten: if positionRisk/openOrders/openAlgoOrders fetch fails, book is UNKNOWN and no new entries.",
+        "Ops: 418/rate-limit at 23:22 (28/11), 09:23, 16:15, 17:21; scans at those hours had max score 0. No runs at 11:xx, 12:xx and none after 17:21 (18:xx-20:xx missing even though the ban branch would have logged) -> scheduler appears stopped; manual SEI/WIF positions were unmanaged by the bot (exchange SL/TP still in place). Duplicate run 14:24/14:43 (manual scan)."
+      ],
+      "changes": "tighten: slots.book_fetch_failed + run_hourly blocks new entries and reports BOOK UNKNOWN when a book fetch fails; test added"
     }
   ],
   "last_change": {
-    "date": "2026-11-28",
-    "what": "breakout cluster guard (>=5 same-side BREAKOUT in one scan -> skip that side)",
-    "kind": "tighten"
+    "date": "2026-11-29",
+    "what": "block new entries when position/order book fetch fails (book unknown)",
+    "type": "tighten"
   }
 }
