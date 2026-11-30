@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-29T21:15:00+07:00",
+  "updated": "2026-11-30T21:10:00+07:00",
   "trades": 10,
   "wins": 4,
   "losses": 6,
@@ -130,11 +130,21 @@
         "Ops: 418/rate-limit at 23:22 (28/11), 09:23, 16:15, 17:21; scans at those hours had max score 0. No runs at 11:xx, 12:xx and none after 17:21 (18:xx-20:xx missing even though the ban branch would have logged) -> scheduler appears stopped; manual SEI/WIF positions were unmanaged by the bot (exchange SL/TP still in place). Duplicate run 14:24/14:43 (manual scan)."
       ],
       "changes": "tighten: slots.book_fetch_failed + run_hourly blocks new entries and reports BOOK UNKNOWN when a book fetch fails; test added"
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "daily_self_review",
+      "regime": "BTC choppy, slightly down over 24h: 59651 (29/11 21:00) -> 59070 (-1.0%), range 58739-60985 (3.8%); pump to 60985 at 01:00 then two dips (04:00, 06:00) and a slow bleed from 10:00; ETH ~1634 -> 1637 flat. Low volume (BTC 10.0B on 29/11, 6.1B on 30/11 by 21:00 vs 14-20B on 23-25/11). Mostly midRange, almost no setups (max score 1.0 in 19 of 21 scans).",
+      "near_misses": 1,
+      "lessons": [
+        "No bot trades opened or closed. The two MANUAL shorts from 29/11 (override SKIP_breakout_shallow) are now verified on Binance: SEI SL at 29/11 20:23 (-11.68 net, -1.06R) and WIF SL at 29/11 21:33 (-10.88 net, -1.02R). Excluded from bot stats. Both setups were the ones the shallow filter rejected; the filter was right twice more.",
+        "Realized PnL last 24h (income API, 30/11 21:00 back to 29/11 21:00) = -10.58 realized, -0.15 commission (all WIF manual). Wallet 23.248 USDT, flat, no orders, no algo orders. Saigon day 30/11 realized = 0.",
+        "Only near-miss: SEIUSDT LONG BREAKOUT 03:23 (score 4.45, vr 2.88, 0.70 ATR, rr 4.0, entry ~0.03845, SL 0.03709, TP1 0.04050) skipped as breakout_shallow. Next 1h candle (04:00) dropped to 0.03652 -> plan SL hit in ~1h, MFE ~0.25R, never near TP1. 7th review in a row with no shallow break reaching TP1 (today 0/1, 1 SL). Keep min break 1.0 ATR, no loosening proposal.",
+        "Risk tier is still halved (12.5%) because adj-peak DD (net of transfers) is 86%; this is the existing rule and follows the manual losses, not bot trades. No change.",
+        "Ops: no scans 29/11 20:xx-22:xx (scheduler gap, same as yesterday evening; resumed 23:24) while the manual SEI/WIF were being stopped out (exchange-side SL worked). Shared IP 104.28.205.73 banned (418) at 17:22 until 20:04 -> no scans 18:xx-19:xx. Duplicate run 10:20/10:53. Review fetch used the shared IP (Mac tunnel down) after the ban expired, no error."
+      ],
+      "changes": "none to code or entry rules; lessons only"
     }
   ],
-  "last_change": {
-    "date": "2026-11-29",
-    "what": "block new entries when position/order book fetch fails (book unknown)",
-    "type": "tighten"
-  }
+  "last_change": null
 }
