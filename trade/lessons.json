@@ -1,164 +1,178 @@
 {
- "updated": "2026-12-01T21:10:00+07:00",
- "trades": 10,
- "wins": 4,
- "losses": 6,
- "net_pnl": -3.3659,
- "adjust": {
-  "score_penalty": {
-   "RETEST": 99.0,
-   "BREAKOUT": 0.5,
-   "*": 0.25,
-   "MOMENTUM": 99.0
+  "updated": "2026-12-01T21:10:00+07:00",
+  "trades": 10,
+  "wins": 4,
+  "losses": 6,
+  "net_pnl": -3.3659,
+  "adjust": {
+    "score_penalty": {
+      "RETEST": 99.0,
+      "BREAKOUT": 0.5,
+      "*": 0.25,
+      "MOMENTUM": 99.0
+    },
+    "max_sl_pct": {},
+    "fee_rate": 0.00055,
+    "tp1_max_r": 1.5
   },
-  "max_sl_pct": {},
-  "fee_rate": 0.00055,
-  "tp1_max_r": 1.5
- },
- "lessons": [
-  {
-   "rule": "setup_losing_streak",
-   "setup": "RETEST",
-   "streak": 2,
-   "adjust": "score -0.5 for RETEST"
-  },
-  {
-   "rule": "measured_fee_rate",
-   "adjust": "FEE_RATE per side 0.00055 (was 0.0004)"
-  },
-  {
-   "rule": "gave_back_before_tp1",
-   "trades": [
-    "ARBUSDT mfe 1.69R tp1 plan 2.0R"
-   ],
-   "adjust": "TP1 at most 1.5R"
-  },
-  {
-   "rule": "be_at_1r",
-   "keep": true,
-   "date": "2026-11-26",
-   "source": "SEIUSDT LONG TEST, hit +1.3R at 0.03785 then fell back near entry 0.03576",
-   "adjust": "When a bot-managed position (not MANUAL) reaches +1R, move SL to breakeven (entry +/- 0.1% fee buffer) before TP1. If mark has already retraced through BE, tighten SL to just beyond mark (~0.3%) so the stop does not trigger immediately."
-  }
- ],
- "daily_reviews": [
-  {
-   "date": "2026-11-20",
-   "regime": "BTC -3.4% 24h (64030->61155 range), broad downtrend, shorts favored",
-   "near_misses": 17,
-   "lessons": [
-    "breakout_shallow (<1.0 ATR) skipped 15 shorts: 2 reached TP1 (NEAR past 0.97ATR, ARB 0.04ATR), 1 SL (AVAX long, counter-trend), 12 still open with MFE 0.2-1.5R below TP1 1.5R. One trend day is not enough to loosen; 2026-11-19 backtest: 1.0ATR PF 1.39 maxDD 8.5R vs 0.75ATR PF 1.31 maxDD 14.2R. Keep 1.0.",
-    "RETEST block confirmed: ETHUSDT RETEST short (09:19) would have hit SL.",
-    "Counter-trend longs in a down day fail: AVAXUSDT LONG (score 1.05) would have hit SL."
-   ],
-   "changes": "none to entry rules; pos_manage keeps daily_reviews key when rewriting lessons.json"
-  },
-  {
-   "date": "2026-11-25",
-   "regime": "BTC -3.7% 24h (60676->57876, last 58054), ETH -3.9%; 5th down day of 8, daily range shrinking (3.3%) and volume low (8.2B vs 12-25B); shorts favored",
-   "near_misses": 6,
-   "lessons": [
-    "breakout_shallow skipped 6 shorts (ARB 0.01ATR, LINK 0.14, INJ 0.30, TIA 0.49, OP 0.03, WIF 0.07): after 1-3h none hit TP1 or SL; MFE 0.53-0.84R, MAE 0.18-0.42R. Same as 2026-11-20: shallow breaks drift but do not reach TP1 fast. Keep min break 1.0 ATR.",
-    "Data gap: hourly_log has no runs from 2026-11-21 14:20 to 2026-11-25 18:18 (box restored), but the account traded INJ LONG (maker 6.395, TP1 half at 6.759, rest closed 6.346 below entry: SL was NOT moved to BE after TP1), SUI LONG (taker 0.6713 -> 0.6649 in 47 min, -3.74 net) and WIF SHORT (taker 0.1206, 2026-11-24 20:33, still open, meta_missing). None are in trade_journal.jsonl. Lesson: when the manager is not running, BE-after-TP1 does not happen; check the scheduler is alive every review.",
-    "Withdrawal of 30 USDT (2026-11-25 14:56) is counted as drawdown by risk_tier.compute (peak 69.36 vs wallet 46.18 = DD 33%), so per-trade risk is halved to 12.5%. Without the transfer wallet would be 76.18 (above peak). Fix would raise risk -> proposal only, needs user yes."
-   ],
-   "changes": "none to code; lessons only"
-  },
-  {
-   "date": "2026-11-26",
-   "regime": "intraday: SEI TEST long ran to +1.3R then gave back almost to entry",
-   "near_misses": 0,
-   "lessons": [
-    "SEIUSDT LONG TEST (entry 0.03576, SL 0.03416) reached 0.03785 (~1.3R) around 19:00+07 then fell back near entry. No rule existed to lock BE before TP1 (0.03816). New tightening rule: after +1R, move SL to BE (entry + 0.1% fee buffer) for all bot-managed positions except MANUAL."
-   ],
-   "changes": "pos_manage: BE at +1R (be_1r_done), user-approved 2026-11-26"
-  },
-  {
-   "date": "2026-11-26",
-   "kind": "daily_self_review",
-   "regime": "BTC +4.8% 24h (58057->60844, range 57257-61603, 14.2B quote vol), ETH +4.4%: sharp reversal UP after 5 down days; flipped shorts to longs around 00:00+07",
-   "near_misses": 24,
-   "lessons": [
-    "21:20+07 (25/11) six HIGH BREAKOUT shorts fired in the same scan (DOGE 1.10ATR skipped only by maker_would_cross; WIF 0.92, TIA 0.74, INJ 0.61, SEI 0.44, NEAR 0.37ATR shallow). All 6 hit SL by 00:00-01:00+07 when BTC reversed (MFE 0.28-0.73R). Shallow filter saved 5 losses; even the valid 1.10ATR DOGE lost. Observation: a same-side breakout cluster across >=5 alts at the end of a multi-day trend was exhaustion, not continuation. One sample only (2026-11-20 had a 15-short cluster that mostly drifted, 1 SL) -> no code rule yet; recheck if it repeats.",
-    "After the flip, 17 shallow long breakouts (0.09-0.67ATR): 3 reached TP1 (all SEI: 08:15 score 1.95 rr 1.72, 09:21 score 1.45, 11:16 score 4.45 0.22ATR), 0 hit SL so far, rest open with MFE 0.08-1.47R (TIA twice 1.42-1.47R, just short of TP1 1.5R). Mixed result; together with 2026-11-20 and 2026-11-25 shallow breaks still do not reach TP1 reliably. Keep min break 1.0 ATR, no loosening proposal.",
-    "NEAR LONG 04:22 (1.21ATR, score 2.45 < 2.5 counter-4h) skipped by score: MFE 0.74R, no TP1/SL yet -> score floor fine.",
-    "SEI LONG 19:22 was a valid CANDIDATE (1.11ATR, score 4.45, maker 0.03693) but SEI was already held by the user TEST position; MFE 0.47R / MAE 0.47R so far.",
-    "IP ban (418) from 00:21 to 03:40+07 left no hourly runs 00:21-04:22; WIF manual SL hit at 02:22 during the gap (manual, excluded from lessons)."
-   ],
-   "changes": "none to code or entry rules; lessons only"
-  },
-  {
-   "date": "2026-11-27",
-   "kind": "daily_self_review",
-   "regime": "BTC slow grind UP: ~60.7k -> 61.46k over 24h (+1.2%), today's range 60444-62207 (2.9%); ETH 1689->1725 (+2.1%); very low volume (BTC 8.1B on 26/11, 6.1B so far on 27/11 vs 14-20B on 23-25/11); 4h trend UP on almost all pairs, longs favored",
-   "near_misses": 20,
-   "lessons": [
-    "No bot trades opened or closed in the window; the 3 closes (SEI 22:24, ZEC 22:54 on 26/11, INIT 00:18 on 27/11) were user TEST trades and are excluded. Realized PnL Saigon day 27/11 = -0.363 (INIT TEST remainder at BE) and commission -0.029; wallet 45.85, flat, no orders.",
-    "breakout_shallow (<1.0 ATR) skipped 18 longs (0.06-0.87 ATR, scores 2.75-4.45): after 1-22h none hit TP1 (1.5R); best MFE SEI 23:25 (0.67ATR) 1.24R, XRP 13:16 0.95R, rest 0-0.87R. Only SOL 05:19 (0.07ATR) hit its plan SL, but that SL was 0.4 ATR and A3 would have blocked it anyway. 4th review in a row (20/11, 25/11, 26/11, 27/11) where shallow breaks drift without reaching TP1 -> keep min break 1.0 ATR, no loosening proposal.",
-    "10:22 scan fired 6 same-side BREAKOUT longs at once (BTC 0.65, ETH 0.72, SOL 0.87, LINK 0.48, DOGE 0.43, WLD 0.44 ATR), all shallow. After 11h: no TP1, no SL, MFE 0.46-0.76R, MAE 0.11-0.34R. Unlike the 25/11 exhaustion cluster (6 shorts, all SL) this was a low-volume grind: alts move together but only ~0.5-0.75R. Second cluster sample, different outcome -> still no code rule.",
-    "WIFUSDT LONG 02:18 was a valid 1.24 ATR breakout skipped by maker_would_cross (price already back through the close): MFE 0.20R, MAE 0.67R after 19h -> no-chase rule correct.",
-    "LINKUSDT RETEST LONG 13:16 (blocked by RETEST penalty, score -94.75) hit its plan SL in the next hour (MAE 1.66R on a 0.45 ATR stop) -> RETEST block confirmed again.",
-    "Ops: Binance IP ban (418) 16:23-18:50 +07 left no scans at 17:xx and 18:xx (bot was flat, no harm); second ban in two days (also 00:21-03:40 on 26/11). Duplicate runs at 19:21 and 19:22. Scheduler otherwise ran every hour."
-   ],
-   "changes": "none to code or entry rules; lessons only"
-  },
-  {
-   "date": "2026-11-28",
-   "kind": "daily_self_review",
-   "regime": "BTC turned DOWN: 61608 -> 59099 over 24h (-4.1%), range 58750-61608; ETH 1724 -> 1642 (-4.8%). Drop came 27/11 ~20:00-22:00+07, then slow bleed. Volume low (BTC 14.0B on 27/11, 3.9B so far on Saturday 28/11). 4h trend DN on most pairs by 20:19.",
-   "near_misses": 3,
-   "lessons": [
-    "No bot or manual trades opened or closed in the window (journal unchanged since 27/11 00:18; income API empty for 26h). Realized PnL Saigon day 28/11 = 0, wallet 45.854 USDT, flat, no orders.",
-    "Follow-up of the 27/11 10:22 cluster (6 shallow BREAKOUT longs BTC/ETH/SOL/LINK/DOGE/WLD, 0.43-0.87 ATR): ALL 6 hit plan SL (5 at 27/11 21:00 on the BTC drop, DOGE at 28/11 20:00); MFE only 0.46-0.79R, never TP1. Together with 25/11 21:20 (6 shorts, all SL incl. the valid 1.10 ATR DOGE) the same-side cluster pattern is now 12/12 SL on 2 samples. Tighten: when >=5 pairs show a same-side BREAKOUT in one scan, skip new BREAKOUT entries on that side (SKIP_breakout_cluster). Checked history: no past bot entry came from such a scan, so it would not have blocked any winner (ARB 19/11 +2.76R was not in a cluster).",
-    "WIFUSDT LONG 07:18 (score 3.95, 0.17 ATR, rr 1.58) skipped as shallow (rr also < 2): hit plan SL at 12:00, MFE ~0.13R, MAE 1.24R -> shallow filter right again.",
-    "TIAUSDT SHORT 20:19 (score 4.05, 0.23 ATR, rr 2.74) and 1000PEPEUSDT SHORT 20:19 (score 3.05, 0.06 ATR, rr 2.82) skipped as shallow: only ~35 min of data, so far MFE ~0.45R, MAE ~0.17R, no TP1/SL yet; recheck next review.",
-    "Shallow-break question: 5th review in a row with no shallow break reaching TP1 (today 0/1 resolved, 1 SL). Keep min break 1.0 ATR, no loosening proposal.",
-    "Ops: shared box IP (104.28.205.73/.74) got 418 bans at 22:24 (27/11), 01:24, 09:19, 16:23 and rate-limit errors in pos_manage at 00:20, 12:22, 18:23; scans at 00:20, 01:24, 12:22, 18:23 had max score 0.0 (klines likely failed). No runs at 23:xx (27/11), 10:xx, 13:xx, 14:xx, 15:xx; duplicate runs 00:20 x2 and 01:02/01:24. Bot was flat so no harm, but the shared-IP fallback keeps getting banned; Mac tunnel (42.116.x) was up at review time and no ban active."
-   ],
-   "changes": "tighten: breakout_rules.CLUSTER_MIN_SAME_SIDE=5 + run_hourly SKIP_breakout_cluster; test added"
-  },
-  {
-   "date": "2026-11-29",
-   "kind": "daily_self_review",
-   "regime": "BTC choppy, slightly up over 24h: ~59.3k -> 59.6k (OKX 1h data, Binance banned), dump 15:00-17:00 +07 to 58189 then squeeze 20:00 to 60086; ETH 1647 -> 1652. Sunday, very low volume (OKX BTC-SWAP ~3B USD/day on 28-29/11 vs 8-11B on 23-25/11). 4h trend still DN on alts at scan time, but shorts got squeezed at 20:00.",
-   "near_misses": 7,
-   "lessons": [
-    "No bot trades opened or closed. User opened 2 MANUAL shorts at 14:45 (SEI, WIF, override SKIP_breakout_shallow) - excluded from bot stats. Binance not reachable at review (shared IP 104.28.205.73 banned until 22:40 +07, Mac tunnel down), so realized PnL/wallet not verified; last logged wallet 45.479 (17:21), commission -0.32. OKX SEI high 0.03774 at 20:00 > SEI SL 0.03747 (mark-based), so the manual SEI short was very likely stopped (~-11 USDT); WIF ~0.135 vs SL 0.1373, still open on last data. Verify on next reachable run.",
-    "breakout_shallow skipped shorts (OKX 1h follow-up): OP 00:24 (0.59ATR) SL 04:00, MFE 0.09R; TIA 00:24 (0.54ATR) SL 10:00, MFE 0.14R; ARB 00:24 (0.07ATR) MFE 1.19R then SL 20:00; APT 00:24 (0.19ATR) open, MFE 1.21R MAE 0.83R; XRP 15:23 (0.02ATR, score 3.25 < CORE 3.5) SL 20:00; SEI 14:43 (0.47ATR) SL 20:00; WIF 14:43 (0.37ATR) open, MFE 0.68R. Resolved: 0 TP1 / 5 SL. 6th review in a row with no shallow break reaching TP1 -> keep min break 1.0 ATR, no loosening proposal.",
-    "Manual overrides of SKIP_breakout_shallow (SEI/WIF) behaved like the filtered setups: SEI likely SL, WIF below TP1 after 6h. Supports keeping the filter; no rule change from manual trades.",
-    "Safety bug found: 17:21 run logged 'Book flat, 0 positions' while 2 positions were open (uPnL +6.33, avail 6.60) because positionRisk returned 418 and was treated as an empty list. In-run ban flag stopped orders this time, but a non-ban error on the book fetch could free slots and allow a 3rd/4th entry. Tighten: if positionRisk/openOrders/openAlgoOrders fetch fails, book is UNKNOWN and no new entries.",
-    "Ops: 418/rate-limit at 23:22 (28/11), 09:23, 16:15, 17:21; scans at those hours had max score 0. No runs at 11:xx, 12:xx and none after 17:21 (18:xx-20:xx missing even though the ban branch would have logged) -> scheduler appears stopped; manual SEI/WIF positions were unmanaged by the bot (exchange SL/TP still in place). Duplicate run 14:24/14:43 (manual scan)."
-   ],
-   "changes": "tighten: slots.book_fetch_failed + run_hourly blocks new entries and reports BOOK UNKNOWN when a book fetch fails; test added"
-  },
-  {
-   "date": "2026-11-30",
-   "kind": "daily_self_review",
-   "regime": "BTC choppy, slightly down over 24h: 59651 (29/11 21:00) -> 59070 (-1.0%), range 58739-60985 (3.8%); pump to 60985 at 01:00 then two dips (04:00, 06:00) and a slow bleed from 10:00; ETH ~1634 -> 1637 flat. Low volume (BTC 10.0B on 29/11, 6.1B on 30/11 by 21:00 vs 14-20B on 23-25/11). Mostly midRange, almost no setups (max score 1.0 in 19 of 21 scans).",
-   "near_misses": 1,
-   "lessons": [
-    "No bot trades opened or closed. The two MANUAL shorts from 29/11 (override SKIP_breakout_shallow) are now verified on Binance: SEI SL at 29/11 20:23 (-11.68 net, -1.06R) and WIF SL at 29/11 21:33 (-10.88 net, -1.02R). Excluded from bot stats. Both setups were the ones the shallow filter rejected; the filter was right twice more.",
-    "Realized PnL last 24h (income API, 30/11 21:00 back to 29/11 21:00) = -10.58 realized, -0.15 commission (all WIF manual). Wallet 23.248 USDT, flat, no orders, no algo orders. Saigon day 30/11 realized = 0.",
-    "Only near-miss: SEIUSDT LONG BREAKOUT 03:23 (score 4.45, vr 2.88, 0.70 ATR, rr 4.0, entry ~0.03845, SL 0.03709, TP1 0.04050) skipped as breakout_shallow. Next 1h candle (04:00) dropped to 0.03652 -> plan SL hit in ~1h, MFE ~0.25R, never near TP1. 7th review in a row with no shallow break reaching TP1 (today 0/1, 1 SL). Keep min break 1.0 ATR, no loosening proposal.",
-    "Risk tier is still halved (12.5%) because adj-peak DD (net of transfers) is 86%; this is the existing rule and follows the manual losses, not bot trades. No change.",
-    "Ops: no scans 29/11 20:xx-22:xx (scheduler gap, same as yesterday evening; resumed 23:24) while the manual SEI/WIF were being stopped out (exchange-side SL worked). Shared IP 104.28.205.73 banned (418) at 17:22 until 20:04 -> no scans 18:xx-19:xx. Duplicate run 10:20/10:53. Review fetch used the shared IP (Mac tunnel down) after the ban expired, no error."
-   ],
-   "changes": "none to code or entry rules; lessons only"
-  },
-  {
-   "date": "2026-12-01",
-   "kind": "daily_self_review",
-   "regime": "BTC turned up: 30/11 low 57831 (around 02:00 +07 01/12) -> high 61479, last 60642 at 20:00 (+1.7% on the UTC day, ~+6% low to high); ETH 1648 -> 1703 (range 1617-1726). Volume normal-low (BTC 13.8B on 30/11, 7.9B on 01/12 by 21:00). Night 30/11 shorts favored by 4h trend, from 06:00 broad alt breakouts UP (clusters of 5+ longs at 06:20 and 10:20), afternoon midRange (max score 1.0 in most scans).",
-   "near_misses": 26,
-   "lessons": [
-    "No bot trades opened or closed, no manual trades. Binance (income API, last 26h) shows 0 income rows: realized 0, commission 0. Wallet 23.248 USDT, flat, no open orders, no algo orders.",
-    "Shallow shorts at the night low all failed: INJ 21:18 (0.42ATR) SL 05:00, ARB 21:18 (0.14ATR) SL 03:00, TIA 23:19 (0.02ATR, vr 3.39, rr 3.45) SL 05:00 after MFE 0.85R, BTC 02:16 (0.28ATR) SL 06:00. Resolved 0 TP1 / 4 SL. Shorts taken late into a down leg near the daily low got squeezed by the morning reversal.",
-    "Shallow longs 06:20-11:23 (DOGE, SUI, AVAX, NEAR, WIF, ARB, SOL, OP, LINK, PEPE, TIA, ETH): none reached TP1 (1.5R) after 2-14h, none hit SL yet. Best MFE: OP 07:20 1.42R (0.05ATR), NEAR 06:20 1.06R, SOL 07:20 1.04R, PEPE 10:20 1.03R (MAE 0.86R). LINK 10:20 MAE 0.69R. Chase-skipped NEAR 10:20 (1.70ATR) and PEPE 11:23 (1.63ATR) did not reach TP1 either (PEPE MAE 0.91R) -> chase limit right. Recheck the open ones next review.",
-    "8th review in a row with no shallow break reaching TP1 (today 0/4 resolved, 4 SL). Keep min break 1.0 ATR, no loosening proposal.",
-    "Ops: no scans at 03:xx, 05:xx, 08:xx, 12:xx, 13:xx (ban on shared IP 104.28.205.73 from ~07:32 to 14:16 +07; 09:08 run logged the ban, 09:09-11:23 ran). pm_error rate_limited (418) at 22:25 30/11 with scan max 0.0. Review fetch went through the shared box IP (Mac tunnel down), no error. Bot flat so no harm."
-   ],
-   "changes": "none to code or entry rules; lessons only"
-  }
- ],
- "last_change": null
+  "lessons": [
+    {
+      "rule": "setup_losing_streak",
+      "setup": "RETEST",
+      "streak": 2,
+      "adjust": "score -0.5 for RETEST"
+    },
+    {
+      "rule": "measured_fee_rate",
+      "adjust": "FEE_RATE per side 0.00055 (was 0.0004)"
+    },
+    {
+      "rule": "gave_back_before_tp1",
+      "trades": [
+        "ARBUSDT mfe 1.69R tp1 plan 2.0R"
+      ],
+      "adjust": "TP1 at most 1.5R"
+    },
+    {
+      "rule": "be_at_1r",
+      "keep": true,
+      "date": "2026-11-26",
+      "source": "SEIUSDT LONG TEST, hit +1.3R at 0.03785 then fell back near entry 0.03576",
+      "adjust": "When a bot-managed position (not MANUAL) reaches +1R, move SL to breakeven (entry +/- 0.1% fee buffer) before TP1. If mark has already retraced through BE, tighten SL to just beyond mark (~0.3%) so the stop does not trigger immediately."
+    }
+  ],
+  "daily_reviews": [
+    {
+      "date": "2026-11-20",
+      "regime": "BTC -3.4% 24h (64030->61155 range), broad downtrend, shorts favored",
+      "near_misses": 17,
+      "lessons": [
+        "breakout_shallow (<1.0 ATR) skipped 15 shorts: 2 reached TP1 (NEAR past 0.97ATR, ARB 0.04ATR), 1 SL (AVAX long, counter-trend), 12 still open with MFE 0.2-1.5R below TP1 1.5R. One trend day is not enough to loosen; 2026-11-19 backtest: 1.0ATR PF 1.39 maxDD 8.5R vs 0.75ATR PF 1.31 maxDD 14.2R. Keep 1.0.",
+        "RETEST block confirmed: ETHUSDT RETEST short (09:19) would have hit SL.",
+        "Counter-trend longs in a down day fail: AVAXUSDT LONG (score 1.05) would have hit SL."
+      ],
+      "changes": "none to entry rules; pos_manage keeps daily_reviews key when rewriting lessons.json"
+    },
+    {
+      "date": "2026-11-25",
+      "regime": "BTC -3.7% 24h (60676->57876, last 58054), ETH -3.9%; 5th down day of 8, daily range shrinking (3.3%) and volume low (8.2B vs 12-25B); shorts favored",
+      "near_misses": 6,
+      "lessons": [
+        "breakout_shallow skipped 6 shorts (ARB 0.01ATR, LINK 0.14, INJ 0.30, TIA 0.49, OP 0.03, WIF 0.07): after 1-3h none hit TP1 or SL; MFE 0.53-0.84R, MAE 0.18-0.42R. Same as 2026-11-20: shallow breaks drift but do not reach TP1 fast. Keep min break 1.0 ATR.",
+        "Data gap: hourly_log has no runs from 2026-11-21 14:20 to 2026-11-25 18:18 (box restored), but the account traded INJ LONG (maker 6.395, TP1 half at 6.759, rest closed 6.346 below entry: SL was NOT moved to BE after TP1), SUI LONG (taker 0.6713 -> 0.6649 in 47 min, -3.74 net) and WIF SHORT (taker 0.1206, 2026-11-24 20:33, still open, meta_missing). None are in trade_journal.jsonl. Lesson: when the manager is not running, BE-after-TP1 does not happen; check the scheduler is alive every review.",
+        "Withdrawal of 30 USDT (2026-11-25 14:56) is counted as drawdown by risk_tier.compute (peak 69.36 vs wallet 46.18 = DD 33%), so per-trade risk is halved to 12.5%. Without the transfer wallet would be 76.18 (above peak). Fix would raise risk -> proposal only, needs user yes."
+      ],
+      "changes": "none to code; lessons only"
+    },
+    {
+      "date": "2026-11-26",
+      "regime": "intraday: SEI TEST long ran to +1.3R then gave back almost to entry",
+      "near_misses": 0,
+      "lessons": [
+        "SEIUSDT LONG TEST (entry 0.03576, SL 0.03416) reached 0.03785 (~1.3R) around 19:00+07 then fell back near entry. No rule existed to lock BE before TP1 (0.03816). New tightening rule: after +1R, move SL to BE (entry + 0.1% fee buffer) for all bot-managed positions except MANUAL."
+      ],
+      "changes": "pos_manage: BE at +1R (be_1r_done), user-approved 2026-11-26"
+    },
+    {
+      "date": "2026-11-26",
+      "kind": "daily_self_review",
+      "regime": "BTC +4.8% 24h (58057->60844, range 57257-61603, 14.2B quote vol), ETH +4.4%: sharp reversal UP after 5 down days; flipped shorts to longs around 00:00+07",
+      "near_misses": 24,
+      "lessons": [
+        "21:20+07 (25/11) six HIGH BREAKOUT shorts fired in the same scan (DOGE 1.10ATR skipped only by maker_would_cross; WIF 0.92, TIA 0.74, INJ 0.61, SEI 0.44, NEAR 0.37ATR shallow). All 6 hit SL by 00:00-01:00+07 when BTC reversed (MFE 0.28-0.73R). Shallow filter saved 5 losses; even the valid 1.10ATR DOGE lost. Observation: a same-side breakout cluster across >=5 alts at the end of a multi-day trend was exhaustion, not continuation. One sample only (2026-11-20 had a 15-short cluster that mostly drifted, 1 SL) -> no code rule yet; recheck if it repeats.",
+        "After the flip, 17 shallow long breakouts (0.09-0.67ATR): 3 reached TP1 (all SEI: 08:15 score 1.95 rr 1.72, 09:21 score 1.45, 11:16 score 4.45 0.22ATR), 0 hit SL so far, rest open with MFE 0.08-1.47R (TIA twice 1.42-1.47R, just short of TP1 1.5R). Mixed result; together with 2026-11-20 and 2026-11-25 shallow breaks still do not reach TP1 reliably. Keep min break 1.0 ATR, no loosening proposal.",
+        "NEAR LONG 04:22 (1.21ATR, score 2.45 < 2.5 counter-4h) skipped by score: MFE 0.74R, no TP1/SL yet -> score floor fine.",
+        "SEI LONG 19:22 was a valid CANDIDATE (1.11ATR, score 4.45, maker 0.03693) but SEI was already held by the user TEST position; MFE 0.47R / MAE 0.47R so far.",
+        "IP ban (418) from 00:21 to 03:40+07 left no hourly runs 00:21-04:22; WIF manual SL hit at 02:22 during the gap (manual, excluded from lessons)."
+      ],
+      "changes": "none to code or entry rules; lessons only"
+    },
+    {
+      "date": "2026-11-27",
+      "kind": "daily_self_review",
+      "regime": "BTC slow grind UP: ~60.7k -> 61.46k over 24h (+1.2%), today's range 60444-62207 (2.9%); ETH 1689->1725 (+2.1%); very low volume (BTC 8.1B on 26/11, 6.1B so far on 27/11 vs 14-20B on 23-25/11); 4h trend UP on almost all pairs, longs favored",
+      "near_misses": 20,
+      "lessons": [
+        "No bot trades opened or closed in the window; the 3 closes (SEI 22:24, ZEC 22:54 on 26/11, INIT 00:18 on 27/11) were user TEST trades and are excluded. Realized PnL Saigon day 27/11 = -0.363 (INIT TEST remainder at BE) and commission -0.029; wallet 45.85, flat, no orders.",
+        "breakout_shallow (<1.0 ATR) skipped 18 longs (0.06-0.87 ATR, scores 2.75-4.45): after 1-22h none hit TP1 (1.5R); best MFE SEI 23:25 (0.67ATR) 1.24R, XRP 13:16 0.95R, rest 0-0.87R. Only SOL 05:19 (0.07ATR) hit its plan SL, but that SL was 0.4 ATR and A3 would have blocked it anyway. 4th review in a row (20/11, 25/11, 26/11, 27/11) where shallow breaks drift without reaching TP1 -> keep min break 1.0 ATR, no loosening proposal.",
+        "10:22 scan fired 6 same-side BREAKOUT longs at once (BTC 0.65, ETH 0.72, SOL 0.87, LINK 0.48, DOGE 0.43, WLD 0.44 ATR), all shallow. After 11h: no TP1, no SL, MFE 0.46-0.76R, MAE 0.11-0.34R. Unlike the 25/11 exhaustion cluster (6 shorts, all SL) this was a low-volume grind: alts move together but only ~0.5-0.75R. Second cluster sample, different outcome -> still no code rule.",
+        "WIFUSDT LONG 02:18 was a valid 1.24 ATR breakout skipped by maker_would_cross (price already back through the close): MFE 0.20R, MAE 0.67R after 19h -> no-chase rule correct.",
+        "LINKUSDT RETEST LONG 13:16 (blocked by RETEST penalty, score -94.75) hit its plan SL in the next hour (MAE 1.66R on a 0.45 ATR stop) -> RETEST block confirmed again.",
+        "Ops: Binance IP ban (418) 16:23-18:50 +07 left no scans at 17:xx and 18:xx (bot was flat, no harm); second ban in two days (also 00:21-03:40 on 26/11). Duplicate runs at 19:21 and 19:22. Scheduler otherwise ran every hour."
+      ],
+      "changes": "none to code or entry rules; lessons only"
+    },
+    {
+      "date": "2026-11-28",
+      "kind": "daily_self_review",
+      "regime": "BTC turned DOWN: 61608 -> 59099 over 24h (-4.1%), range 58750-61608; ETH 1724 -> 1642 (-4.8%). Drop came 27/11 ~20:00-22:00+07, then slow bleed. Volume low (BTC 14.0B on 27/11, 3.9B so far on Saturday 28/11). 4h trend DN on most pairs by 20:19.",
+      "near_misses": 3,
+      "lessons": [
+        "No bot or manual trades opened or closed in the window (journal unchanged since 27/11 00:18; income API empty for 26h). Realized PnL Saigon day 28/11 = 0, wallet 45.854 USDT, flat, no orders.",
+        "Follow-up of the 27/11 10:22 cluster (6 shallow BREAKOUT longs BTC/ETH/SOL/LINK/DOGE/WLD, 0.43-0.87 ATR): ALL 6 hit plan SL (5 at 27/11 21:00 on the BTC drop, DOGE at 28/11 20:00); MFE only 0.46-0.79R, never TP1. Together with 25/11 21:20 (6 shorts, all SL incl. the valid 1.10 ATR DOGE) the same-side cluster pattern is now 12/12 SL on 2 samples. Tighten: when >=5 pairs show a same-side BREAKOUT in one scan, skip new BREAKOUT entries on that side (SKIP_breakout_cluster). Checked history: no past bot entry came from such a scan, so it would not have blocked any winner (ARB 19/11 +2.76R was not in a cluster).",
+        "WIFUSDT LONG 07:18 (score 3.95, 0.17 ATR, rr 1.58) skipped as shallow (rr also < 2): hit plan SL at 12:00, MFE ~0.13R, MAE 1.24R -> shallow filter right again.",
+        "TIAUSDT SHORT 20:19 (score 4.05, 0.23 ATR, rr 2.74) and 1000PEPEUSDT SHORT 20:19 (score 3.05, 0.06 ATR, rr 2.82) skipped as shallow: only ~35 min of data, so far MFE ~0.45R, MAE ~0.17R, no TP1/SL yet; recheck next review.",
+        "Shallow-break question: 5th review in a row with no shallow break reaching TP1 (today 0/1 resolved, 1 SL). Keep min break 1.0 ATR, no loosening proposal.",
+        "Ops: shared box IP (104.28.205.73/.74) got 418 bans at 22:24 (27/11), 01:24, 09:19, 16:23 and rate-limit errors in pos_manage at 00:20, 12:22, 18:23; scans at 00:20, 01:24, 12:22, 18:23 had max score 0.0 (klines likely failed). No runs at 23:xx (27/11), 10:xx, 13:xx, 14:xx, 15:xx; duplicate runs 00:20 x2 and 01:02/01:24. Bot was flat so no harm, but the shared-IP fallback keeps getting banned; Mac tunnel (42.116.x) was up at review time and no ban active."
+      ],
+      "changes": "tighten: breakout_rules.CLUSTER_MIN_SAME_SIDE=5 + run_hourly SKIP_breakout_cluster; test added"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "daily_self_review",
+      "regime": "BTC choppy, slightly up over 24h: ~59.3k -> 59.6k (OKX 1h data, Binance banned), dump 15:00-17:00 +07 to 58189 then squeeze 20:00 to 60086; ETH 1647 -> 1652. Sunday, very low volume (OKX BTC-SWAP ~3B USD/day on 28-29/11 vs 8-11B on 23-25/11). 4h trend still DN on alts at scan time, but shorts got squeezed at 20:00.",
+      "near_misses": 7,
+      "lessons": [
+        "No bot trades opened or closed. User opened 2 MANUAL shorts at 14:45 (SEI, WIF, override SKIP_breakout_shallow) - excluded from bot stats. Binance not reachable at review (shared IP 104.28.205.73 banned until 22:40 +07, Mac tunnel down), so realized PnL/wallet not verified; last logged wallet 45.479 (17:21), commission -0.32. OKX SEI high 0.03774 at 20:00 > SEI SL 0.03747 (mark-based), so the manual SEI short was very likely stopped (~-11 USDT); WIF ~0.135 vs SL 0.1373, still open on last data. Verify on next reachable run.",
+        "breakout_shallow skipped shorts (OKX 1h follow-up): OP 00:24 (0.59ATR) SL 04:00, MFE 0.09R; TIA 00:24 (0.54ATR) SL 10:00, MFE 0.14R; ARB 00:24 (0.07ATR) MFE 1.19R then SL 20:00; APT 00:24 (0.19ATR) open, MFE 1.21R MAE 0.83R; XRP 15:23 (0.02ATR, score 3.25 < CORE 3.5) SL 20:00; SEI 14:43 (0.47ATR) SL 20:00; WIF 14:43 (0.37ATR) open, MFE 0.68R. Resolved: 0 TP1 / 5 SL. 6th review in a row with no shallow break reaching TP1 -> keep min break 1.0 ATR, no loosening proposal.",
+        "Manual overrides of SKIP_breakout_shallow (SEI/WIF) behaved like the filtered setups: SEI likely SL, WIF below TP1 after 6h. Supports keeping the filter; no rule change from manual trades.",
+        "Safety bug found: 17:21 run logged 'Book flat, 0 positions' while 2 positions were open (uPnL +6.33, avail 6.60) because positionRisk returned 418 and was treated as an empty list. In-run ban flag stopped orders this time, but a non-ban error on the book fetch could free slots and allow a 3rd/4th entry. Tighten: if positionRisk/openOrders/openAlgoOrders fetch fails, book is UNKNOWN and no new entries.",
+        "Ops: 418/rate-limit at 23:22 (28/11), 09:23, 16:15, 17:21; scans at those hours had max score 0. No runs at 11:xx, 12:xx and none after 17:21 (18:xx-20:xx missing even though the ban branch would have logged) -> scheduler appears stopped; manual SEI/WIF positions were unmanaged by the bot (exchange SL/TP still in place). Duplicate run 14:24/14:43 (manual scan)."
+      ],
+      "changes": "tighten: slots.book_fetch_failed + run_hourly blocks new entries and reports BOOK UNKNOWN when a book fetch fails; test added"
+    },
+    {
+      "date": "2026-11-30",
+      "kind": "daily_self_review",
+      "regime": "BTC choppy, slightly down over 24h: 59651 (29/11 21:00) -> 59070 (-1.0%), range 58739-60985 (3.8%); pump to 60985 at 01:00 then two dips (04:00, 06:00) and a slow bleed from 10:00; ETH ~1634 -> 1637 flat. Low volume (BTC 10.0B on 29/11, 6.1B on 30/11 by 21:00 vs 14-20B on 23-25/11). Mostly midRange, almost no setups (max score 1.0 in 19 of 21 scans).",
+      "near_misses": 1,
+      "lessons": [
+        "No bot trades opened or closed. The two MANUAL shorts from 29/11 (override SKIP_breakout_shallow) are now verified on Binance: SEI SL at 29/11 20:23 (-11.68 net, -1.06R) and WIF SL at 29/11 21:33 (-10.88 net, -1.02R). Excluded from bot stats. Both setups were the ones the shallow filter rejected; the filter was right twice more.",
+        "Realized PnL last 24h (income API, 30/11 21:00 back to 29/11 21:00) = -10.58 realized, -0.15 commission (all WIF manual). Wallet 23.248 USDT, flat, no orders, no algo orders. Saigon day 30/11 realized = 0.",
+        "Only near-miss: SEIUSDT LONG BREAKOUT 03:23 (score 4.45, vr 2.88, 0.70 ATR, rr 4.0, entry ~0.03845, SL 0.03709, TP1 0.04050) skipped as breakout_shallow. Next 1h candle (04:00) dropped to 0.03652 -> plan SL hit in ~1h, MFE ~0.25R, never near TP1. 7th review in a row with no shallow break reaching TP1 (today 0/1, 1 SL). Keep min break 1.0 ATR, no loosening proposal.",
+        "Risk tier is still halved (12.5%) because adj-peak DD (net of transfers) is 86%; this is the existing rule and follows the manual losses, not bot trades. No change.",
+        "Ops: no scans 29/11 20:xx-22:xx (scheduler gap, same as yesterday evening; resumed 23:24) while the manual SEI/WIF were being stopped out (exchange-side SL worked). Shared IP 104.28.205.73 banned (418) at 17:22 until 20:04 -> no scans 18:xx-19:xx. Duplicate run 10:20/10:53. Review fetch used the shared IP (Mac tunnel down) after the ban expired, no error."
+      ],
+      "changes": "none to code or entry rules; lessons only"
+    },
+    {
+      "date": "2026-12-01",
+      "kind": "daily_self_review",
+      "regime": "BTC turned up: 30/11 low 57831 (around 02:00 +07 01/12) -> high 61479, last 60642 at 20:00 (+1.7% on the UTC day, ~+6% low to high); ETH 1648 -> 1703 (range 1617-1726). Volume normal-low (BTC 13.8B on 30/11, 7.9B on 01/12 by 21:00). Night 30/11 shorts favored by 4h trend, from 06:00 broad alt breakouts UP (clusters of 5+ longs at 06:20 and 10:20), afternoon midRange (max score 1.0 in most scans).",
+      "near_misses": 26,
+      "lessons": [
+        "No bot trades opened or closed, no manual trades. Binance (income API, last 26h) shows 0 income rows: realized 0, commission 0. Wallet 23.248 USDT, flat, no open orders, no algo orders.",
+        "Shallow shorts at the night low all failed: INJ 21:18 (0.42ATR) SL 05:00, ARB 21:18 (0.14ATR) SL 03:00, TIA 23:19 (0.02ATR, vr 3.39, rr 3.45) SL 05:00 after MFE 0.85R, BTC 02:16 (0.28ATR) SL 06:00. Resolved 0 TP1 / 4 SL. Shorts taken late into a down leg near the daily low got squeezed by the morning reversal.",
+        "Shallow longs 06:20-11:23 (DOGE, SUI, AVAX, NEAR, WIF, ARB, SOL, OP, LINK, PEPE, TIA, ETH): none reached TP1 (1.5R) after 2-14h, none hit SL yet. Best MFE: OP 07:20 1.42R (0.05ATR), NEAR 06:20 1.06R, SOL 07:20 1.04R, PEPE 10:20 1.03R (MAE 0.86R). LINK 10:20 MAE 0.69R. Chase-skipped NEAR 10:20 (1.70ATR) and PEPE 11:23 (1.63ATR) did not reach TP1 either (PEPE MAE 0.91R) -> chase limit right. Recheck the open ones next review.",
+        "8th review in a row with no shallow break reaching TP1 (today 0/4 resolved, 4 SL). Keep min break 1.0 ATR, no loosening proposal.",
+        "Ops: no scans at 03:xx, 05:xx, 08:xx, 12:xx, 13:xx (ban on shared IP 104.28.205.73 from ~07:32 to 14:16 +07; 09:08 run logged the ban, 09:09-11:23 ran). pm_error rate_limited (418) at 22:25 30/11 with scan max 0.0. Review fetch went through the shared box IP (Mac tunnel down), no error. Bot flat so no harm."
+      ],
+      "changes": "none to code or entry rules; lessons only"
+    },
+    {
+      "date": "2026-12-02",
+      "kind": "daily_self_review",
+      "regime": "BTC drifted down: 60630 (21:00 01/12) -> 59736 (21:00 02/12, -1.5%), 24h range 59475-61295 (3.0%); ETH 1703 -> 1674 (-1.7%, range 1648-1719). Low volume: BTC 5.2B on 02/12 UTC day by 21:00 +07 vs 13.9B on 01/12. Night/morning breakdown shorts 05:00-09:00, midRange/no setup 10:00-17:00 (max score 1.0), small short breaks 17:00-18:00, alts bounced 19:00-21:00.",
+      "near_misses": 12,
+      "lessons": [
+        "Bot opened/closed nothing. Only trade: TIAUSDT SHORT MANUAL by user request (15:08, entry 0.33, SL 0.3345, qty 601, scan had no setup, max score 1.0) stopped at 20:21: realized -2.7045, commission -0.1997, funding -0.0135, net about -2.92 (~-1R). Wallet 23.248 -> 20.331 USDT, flat. MANUAL, excluded from automatic lessons. Manual/test shorts are now 0 for 4 (ZEC 26/11, SEI+WIF 29/11, TIA 02/12), all SL.",
+        "At 21:05 two TIA reduceOnly TP algos (0.3232, 0.317) were still open with no position and pos_state still held TIA; pos_manage closed-trade path will journal TIA and cancel them at the next hourly run. Review did not touch them (check next review that they are gone).",
+        "Shallow shorts 02/12 (12 setups, 0.02-0.92 ATR, scores 0.75-4.45): after 3-17h none reached TP1 (1.5R); 1 hit SL (TIA 09:18, 0.06ATR, SL 20:00 after MFE 0.77R), 11 still open. Best MFE LINK 05:21 (0.25ATR) 1.01R, rest 0.04-0.77R; INJ 09:18 MAE 0.84R, NEAR 17:20 0.76R, WLD 18:15 0.74R.",
+        "Recheck of 01/12 morning longs (19 setups): OP 07:20 (0.05ATR) hit TP2 at 23:00 01/12 (MFE 1.83R); WIF 07:20 (0.13ATR) SL 05:00 02/12; LINK 10:20 (0.64ATR) and PEPE 10:20 (0.79ATR) SL 21:00 01/12; chase-skipped PEPE 11:23 (1.63ATR) SL 21:00; 14 still open, MAE up to 0.97R. Resolved shallow: 1 TP2 / 3 SL; with 01/12 night shorts 1 / 7 over two days. Keep min break 1.0 ATR and chase limit; no loosening proposal.",
+        "Ops: 25 scans 21:24 01/12 -> 20:18 02/12, every hour present, no ban, no auth error; review fetch went through Mac egress."
+      ],
+      "changes": "none to code or entry rules; lessons only"
+    }
+  ],
+  "last_change": null
 }
