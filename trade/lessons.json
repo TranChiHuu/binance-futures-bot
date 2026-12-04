@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T20:59:34+07:00",
+ "updated": "2026-12-04T21:06:22+07:00",
  "trades": 10,
  "wins": 4,
  "losses": 6,
@@ -183,6 +183,20 @@
     "13:19 scan: 6 same-side BREAKOUT shorts (BTC, ETH, SOL, XRP, LINK CORE skipped chase_support; DOGE HIGH skipped chase_atr), already 1.6-3.3 ATR past the level, vol ratio 4.2-5.7x, score 4.45, plan R 3.8-6.3%. After 8h: 0 hit SL, max adverse 0.24-0.36R; BTC hit TP1 (MFE 1.78R), others MFE 1.17-1.45R, all still open around +1R at 21:00. A >=5-pair cluster would also have been blocked by the 28/11 cluster rule.",
     "Counter-evidence kept: chase-skipped PEPE 01/12 (1.63 ATR) hit SL. One crash event with 6 highly correlated pairs is a single data point, not enough to loosen chase limit or cluster rule. Watch: if extreme-volume (vr>=4x) cluster breakdowns keep working, backtest a 'capitulation exception' (one pair only, BTC/ETH, maker retest entry) before proposing.",
     "Ops: only 10 scans 21:23 02/12 -> 16:22 03/12. Shared IP got HTTP 418 at 22:16 (conn refused), 01:20 and 11:15 (banned until 20:21); no scans 02:00-09:00, 12:00, 14:00 and 17:00-20:00. The bot missed the 11:00-12:00 start of the crash (break of 58620 happened while the 12:00 run was absent). Mac egress was offline at review time, so the shared IP is the single point of failure."
+   ],
+   "changes": "none to code or entry rules; lessons only"
+  },
+  {
+   "date": "2026-12-04",
+   "kind": "daily_self_review",
+   "regime": "Post-crash bear chop: BTC 1d 52825 open, 53615 high (08:00), 50078 low (15:00), 52258 at 21:00 +07; overnight swing 54762 (22:00 03/12) -> 51134 (03:00) -> 54561 (04:00). Daily volume 17.4B vs 52.5B crash day and 9.9-14.0B before. All CORE pairs t4=DN, rng_pos low (0.07-0.34) most of the day, vr mostly <1.",
+   "near_misses": 1,
+   "lessons": [
+    "Bot opened/closed nothing; book flat all day. Realized today 0, commission 0, no income rows in last 26h. Wallet 20.3305 USDT, no open orders or algos.",
+    "Only near-miss: 17:22 XRP CORE BREAKOUT SHORT sc3.45 (thr 3.5) SKIP_breakout_shallow, past=0.27ATR, vr0.76, plan entry 0.82 SL 0.8511 TP1 0.7733 TP2 0.7414 (R 3.8%). After 4h: low 0.8107 (MFE 0.30R), high 0.8341 (MAE 0.45R), 0.8288 at 21:00 (-0.28R); neither TP1 nor SL. Shallow + low-volume breakdown inside a chop day did not follow through; shallow rule held up again (adds to 01/12 shallow shorts SL).",
+    "Follow-up on 03/12 13:19 chase-skipped crash shorts after ~31h: BTC hit TP1 (MFE 2.01R, MAE 0.20R), XRP hit TP1 (MFE 2.48R, MAE 0.17R); ETH (MFE 1.17R, MAE 0.90R) and SOL (MFE 1.22R, MAE 0.80R) never reached TP1 and went back near entry. With BE at 1R they would have been about flat. Result is consistent with the BTC-led exception approved and deployed 04/12 12:08 (half risk, BTC must itself be a strong breakout); no further loosening justified.",
+    "Late-entry pattern: after a crash, low-volume breakdowns (vr<1) near range lows mostly produced 1-2% wiggles, not trends. Keep requiring vr and depth; no rule change.",
+    "Ops: 12 scan records 21:24 03/12 -> 20:24 04/12, only 9 with usable data. No scan records 22:00-07:00 (missed the overnight 54.7k -> 51.1k -> 54.5k swing); 09:21 SSL handshake timeout; 10:23 HTTP 418 on shared IP 104.28.205.x; 20:24 HTTP 418 on 104.28.237.74 (new shared egress IP, ban until 21:04). Mac egress offline all day. On the 20:24 run the failed exchangeInfo made all 13 HIGH pairs look 'delisted/missing' (silently skipped, safe but misleading log)."
    ],
    "changes": "none to code or entry rules; lessons only"
   }
