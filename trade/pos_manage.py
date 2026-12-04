@@ -401,7 +401,7 @@ def manage_positions(sc, dry=False, log=print):
     # BREAKOUT invalidation: closed 1h back through the breakout level (2026-11-12, AVAX/TIA)
     for sym, p in list(open_pos.items()):
         s = st.get(sym) or {}
-        if s.get('setup') and s.get('setup') != 'BREAKOUT':
+        if s.get('setup') and s.get('setup') not in br.BREAKOUT_SETUPS:   # BREAKOUT + BREAKOUT_BTC_LED
             continue
         if s.get('tp1_done') or s.get('be_done') or s.get('invalidating'):
             continue
@@ -446,7 +446,7 @@ def manage_positions(sc, dry=False, log=print):
         if sym in open_pos:
             continue
         s = st[sym]
-        if not (s.get('pending_limit') and s.get('setup') == 'BREAKOUT' and s.get('maker') and not s.get('expiry_done')):
+        if not (s.get('pending_limit') and s.get('setup') in br.BREAKOUT_SETUPS and s.get('maker') and not s.get('expiry_done')):
             continue
         lvl = _breakout_lvl_of(s)
         if not lvl:

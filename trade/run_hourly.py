@@ -665,6 +665,9 @@ for s_ in scan_results:
     cap_ = _maxsl.get(s_['port'])
     if cap_ and s_.get('plan') and s_['decision'] == 'CANDIDATE' and s_['plan']['risk_pct'] > float(cap_):
         s_['decision'] = 'SKIP_sl_wide_lesson'
+# --- 2026-12-04 (user approved "co"): BTC-led exception, chase part (before maker so revived pairs get GTX maker plan) ---
+_btc_led = _br.btc_led_sides(scan_results)
+skips.extend(_br.apply_btc_led_exception(scan_results, _br.BTC_LED_CHASE_SKIPS, _btc_led))
 # --- maker entry (2026-11-11, t50u): BREAKOUT -> post-only limit at the breakout candle close ---
 for s_ in scan_results:
     pl_ = s_.get('plan')
@@ -711,6 +714,12 @@ for s_ in scan_results:
         s_['note'] = (s_.get('note') or '') + f" cluster={_clu[s_['side']]}"
 if _clu:
     skips.append(f"Breakout cluster {_clu} (>= {_br.CLUSTER_MIN_SAME_SIDE} same-side) -> no new BREAKOUT on that side")
+# --- 2026-12-04 BTC-led exception, cluster part; then tag survivors setup=BREAKOUT_BTC_LED ---
+skips.extend(_br.apply_btc_led_exception(scan_results, _br.BTC_LED_CLUSTER_SKIPS, _btc_led))
+_br.tag_btc_led_setup(scan_results)
+for s_ in scan_results:
+    if s_.get('btc_led_exception') and s_['decision'] != 'CANDIDATE':
+        skips.append(f"{s_['sym']} BTC-led exception revived from {s_.get('btc_led_from')} but then {s_['decision']} -> still skip")
 scan_results.sort(key=lambda x: -x['score'])
 top = scan_results[:8]
 max_score = top[0]['score'] if top else 0
@@ -749,6 +758,10 @@ else:
             skips.append(f"{cand['sym']} skip: already open or pending")
             continue
         risk_budget = _rt.book_cap(port, wallet, rs=RISK_STATE)  # per-book 25% tier, hard-capped at 25% wallet
+        _bl_mult = _br.btc_led_risk_mult(cand)  # 2026-12-04: 0.5 for BREAKOUT_BTC_LED, on top of DD tier
+        if _bl_mult != 1.0:
+            risk_budget = risk_budget * _bl_mult
+            skips.append(f"{cand['sym']} setup {cand.get('setup')} (from {cand.get('btc_led_from')}): risk x{_bl_mult} -> budget {risk_budget:.4f} USDT")
         if port == 'HIGH' and room < risk_budget:
             # don't shrink below meaningful — skip if remaining daily < planned risk
             if room < risk_budget:
@@ -952,7 +965,8 @@ else:
                     'entry': entry_px, 'sl': sl_p, 'tp1': tp1_p, 'tp2': tp2_p, 'qty': qty, 'lev': lev,
                     'score': cand['score'], 'rr': round(rr_check, 2), 'opened_ms': int(time.time()*1000),
                     'risk_usdt': round(risk_usdt, 4), 'pending_limit': not use_market, 'note': cand.get('note'),
-                    'maker': plan['entry_type'] == 'LIMIT_GTX', 'risk_tier': RISK_STATE['tier'], 'risk_pct': RISK_PCT_CORE if port == 'CORE' else RISK_PCT_HIGH,
+                    'maker': plan['entry_type'] == 'LIMIT_GTX', 'risk_tier': RISK_STATE['tier'], 'risk_pct': (RISK_PCT_CORE if port == 'CORE' else RISK_PCT_HIGH) * _bl_mult,
+                    **({'btc_led_exception': True, 'btc_led_from': cand.get('btc_led_from'), 'risk_mult': _bl_mult} if _bl_mult != 1.0 else {}),
                     'breakout_lvl': cand.get('breakout_lvl') or _br.parse_level(cand.get('note')),
                     'past_atr': cand.get('past_atr'), 'atr': cand.get('atr'),
                     **({'expire_ms': int(time.time()*1000) + MAKER_EXPIRE_MIN*60000, 'entry_order_id': order.get('orderId')} if plan['entry_type'] == 'LIMIT_GTX' else {})}
