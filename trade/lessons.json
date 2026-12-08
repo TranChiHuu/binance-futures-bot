@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T21:06:22+07:00",
+ "updated": "2026-12-08T20:59:42+07:00",
  "trades": 10,
  "wins": 4,
  "losses": 6,
@@ -197,6 +197,62 @@
     "Follow-up on 03/12 13:19 chase-skipped crash shorts after ~31h: BTC hit TP1 (MFE 2.01R, MAE 0.20R), XRP hit TP1 (MFE 2.48R, MAE 0.17R); ETH (MFE 1.17R, MAE 0.90R) and SOL (MFE 1.22R, MAE 0.80R) never reached TP1 and went back near entry. With BE at 1R they would have been about flat. Result is consistent with the BTC-led exception approved and deployed 04/12 12:08 (half risk, BTC must itself be a strong breakout); no further loosening justified.",
     "Late-entry pattern: after a crash, low-volume breakdowns (vr<1) near range lows mostly produced 1-2% wiggles, not trends. Keep requiring vr and depth; no rule change.",
     "Ops: 12 scan records 21:24 03/12 -> 20:24 04/12, only 9 with usable data. No scan records 22:00-07:00 (missed the overnight 54.7k -> 51.1k -> 54.5k swing); 09:21 SSL handshake timeout; 10:23 HTTP 418 on shared IP 104.28.205.x; 20:24 HTTP 418 on 104.28.237.74 (new shared egress IP, ban until 21:04). Mac egress offline all day. On the 20:24 run the failed exchangeInfo made all 13 HIGH pairs look 'delisted/missing' (silently skipped, safe but misleading log)."
+   ],
+   "changes": "none to code or entry rules; lessons only"
+  },
+  {
+   "date": "2026-12-05",
+   "kind": "daily_self_review",
+   "regime": "Second crash leg: BTC 1d (07:00 open) 52853 -> low 42000 on 04-05/12, then 45500 -> low 40833 at 20:00 today, 42460 at 21:00 +07. 1h volume spikes 400-960M on dumps (05:00-08:00, 17:00, 19:00-20:00) vs 100-200M in between. SOL 64.9 (22:00 04/12) -> 52.0 low -> 55.2. Strong trend down, very high volatility.",
+   "near_misses": 1,
+   "lessons": [
+    "Closed 1 trade: MANUAL BTC LONG (user request 10:56) entry 44706.6, SL 41300, exit 41318 at 19:55, -10.17 realized, fees 0.13, -0.99R, MFE only 0.20R. Daily stop hit (-50% of 20.33). Wallet 10.04 USDT, flat. Manual off-rule trades now 1 win / 4 losses (INIT +5.67; SEI, WIF, TIA, BTC total -35.76). Catching a knife long after a crash day, against t4=DN on every CORE pair, failed. Lesson: manual counter-trend longs in a crash regime should at least wait for a 1h close back above a broken level with volume; flag this when the user asks for a manual entry.",
+    "Near-miss 22:18 04/12 SOL CORE BREAKOUT SHORT sc4.45 (thr 3.5) vr1.71 SKIP_breakout_shallow past=0.25ATR (also inside US data window, so it was blocked twice). Plan entry 64.76 SL 67.70 TP1 60.35 TP2 59.51. Afterward max high 64.95 (never near SL), low 52.00 at 06:00: TP1 and TP2 both hit, about +1.5R/+1.8R. First shallow skip that clearly would have won; prior shallow cases (01/12 shorts SL, 04/12 XRP flat) went the other way. Difference: vr>=1.5 and BTC in a fresh crash leg. One case is not enough to loosen; track shallow skips with vr>=1.5 in a BTC downtrend and backtest once there are 5+ cases.",
+    "Ops (serious): only 11 scan records 21:19 04/12 -> 20:18 05/12; 9 of them were SKIP_no_data for nearly all pairs, and no scans at all 01:00-11:00 (missed the whole 50.2k -> 42.0k dump) and 16:00, 18:00-19:00. pos_manage 'error' on 6 runs, BOOK UNKNOWN at 23:21 and 15:24. HTTP 418 ban at 20:18 (until 20:33) and again at 21:04 on the review's own kline fetch (ban marked until 21:19). Mac egress offline. The bot is effectively blind during the moves that matter; fixing data access matters more than any entry tweak.",
+    "Exchange hygiene: after the BTC SL closed the position, 2 BTCUSDT TAKE_PROFIT_MARKET SELL algo orders (49816.5 and 53223.1) were still open at 20:18. Not touched by the review (rule: never touch exchange-side orders); user should cancel them or confirm they are reduce-only/closePosition."
+   ],
+   "changes": "none to code or entry rules; lessons only"
+  },
+  {
+   "date": "2026-12-06",
+   "kind": "daily_self_review",
+   "regime": "Relief bounce after the 03-05/12 crash: BTC 1d 43061 -> 46033 (+6.9%), low 42519 at 06:00, breakout hour 19:00 +07 to 47289 on 3141M 1h volume (about 6x the 400-500M quiet hours), then 46000 at 21:00. Alts (APT, ARB, 1000PEPE, INJ) broke out long 16:00-20:00 with vr 2.2-2.9. Daily volume back down to 11.8B vs 37-52B on crash days.",
+   "near_misses": 4,
+   "lessons": [
+    "No trades opened or closed since the last review; flat, wallet 10.04 USDT. Last realized loss in the 26h window is yesterday's manual BTC long (-10.17). Leftover BTCUSDT TP algo orders from 05/12 are gone (openAlgoOrders empty).",
+    "Near-misses 19:16-20:25: APT HIGH BREAKOUT LONG sc4.45 vr2.35 past0.33ATR (entry 0.3687 SL 0.3278 TP1 0.4301) -> high 0.3756 (+0.2R), 0.3621 at 21:00, open; ARB HIGH LONG sc4.45 vr2.46 shallow (entry 0.1149 SL 0.1011 TP1 0.1355) -> high 0.1182 (+0.24R), 0.1154, open; 1000PEPE HIGH LONG sc4.45 vr2.94 SKIP_chase_atr 2.32ATR (entry 0.003499 SL 0.003119) -> high 0.003507, 0.003445, open; INJ LONG sc1.95 shallow, not checked (ban). None near TP1 or SL yet. Shallow-skip-with-vr>=1.5 tracker: SOL 04/12 win, APT and ARB 06/12 pending (counter-trend relief, not BTC downtrend) -> re-check next review; still need 5+ resolved cases before any backtest.",
+    "BTC-led exception did not fire: BTC 19:00 breakout candle had huge volume but no scan ran between 19:16 (BTC not in top list) and 20:25 (BTC LONG sc2.45 SKIP_score_low, below 3.5). Rule works as designed; no change.",
+    "Ops (still serious): only 9 scan records in 24h (00:22, 10:17, 11:19, 12:24, 16:23-20:25); none 01:00-10:00 and 13:00-15:00; 2 were SKIP_no_data. HTTP 418 ban on the shared IP 104.28.205.71 at 12:24 (until 16:13) and again at 21:01 on this review's own 1h kline fetch (marked until 21:16). Mac egress offline again. The review itself now trips bans two days running: future reviews should fetch at most account/income/orders plus 1-2 symbols, or reuse kline data already saved by the hourly scan."
+   ],
+   "changes": "none to code or entry rules; lessons only"
+  },
+  {
+   "date": "2026-12-07",
+   "kind": "daily_self_review",
+   "regime": "Relief bounce stalled: BTC (spot proxy) rose to 48767 at 16:00 +07 then sold off to 46379 by 20:00 (-4.9%); alts followed down. Daily volume low (spot 1-2B vs 6B on crash days). Breakouts 13:00-16:00 came on weak volume (vr 1.0-1.56).",
+   "near_misses": 6,
+   "data_note": "Futures API blocked (HTTP 418 ban on new shared IP 104.28.237.74 until 21:32; Mac egress offline). Post-skip outcomes checked on Binance SPOT 1h klines (data-api.binance.vision) as a proxy; account figures from last_run.json 18:44.",
+   "lessons": [
+    "No trades opened or closed; flat all day, wallet 10.04 USDT, realized PnL today 0.",
+    "All 6 near-misses were SKIP_breakout_shallow (depth 0.01-0.82 ATR, vr 1.02-1.56). Outcomes (spot proxy): BTC 13:20 (entry 48028, SL 46453) high +0.47R then SL hit ~20:00; BTC 16:18 (48691/47436) SL hit ~18:00; DOGE 16:18 (0.05064/0.04937) SL hit ~19:00; ETH 13:20 (1488/1452) high +0.83R, low 1453.5 just above SL; XRP 14:18 (0.7977/0.7708) high +0.69R, now ~-0.55R; XRP 16:18 (0.8104/0.7776) now ~-0.85R; 1000PEPE 16:18 (rr 1.65) faded. None reached TP1, 3 of 6 stopped -> the >=1.0 ATR depth filter saved about 3R today. Keep it.",
+    "Shallow-skip tracker update: APT 06/12 (entry 0.3687, SL 0.3278) peaked +0.33R, now 0.3507 (-0.44R), open; ARB 06/12 (0.1149/0.1011) peaked +0.21R, now 0.1052 (-0.70R), open. Tally of resolved cases: 1 win (SOL 04/12), 3 losses (BTC x2, DOGE 07/12). Evidence now argues against loosening the shallow filter; no proposal.",
+    "Pattern: low-volume (vr < 1.6) breakouts during a relief bounce after a crash failed within 2-5 hours. Existing rules already block them; no tightening needed.",
+    "Ops: 11 scan records in 24h (21:16, 22:18, 09:22-16:18 hourly, 18:44); gap 23:00-09:00 and none after 18:44. 2 SKIP_no_data runs. 18:44 run hit HTTP 418 on the new shared IP 104.28.237.74 (shared IP changed from 104.28.205.71). This review made zero futures API calls to avoid extending the ban."
+   ],
+   "changes": "none to code or entry rules; lessons only"
+  },
+  {
+   "date": "2026-12-08",
+   "kind": "daily_self_review",
+   "regime": "Post-crash range/chop: BTC futures 46045-48250 over 24h (about 4.7% range), now 47619; flat net. Low volume: BTC daily futures quote volume ~7.5B so far vs 21B on 07/12 and 37-53B on crash days 03-05/12. Alts drifting with no follow-through.",
+   "near_misses": 9,
+   "data_note": "Futures API read-only via shared box IP (Mac egress offline); ban from 13:17 expired 15:44, scans 11:18 and 13:17 were SKIP_no_data, no scans 15:00-16:59. Outcomes checked on futures 1h klines from the scan time.",
+   "lessons": [
+    "No trades opened or closed; flat all day; wallet 10.04 USDT; realized PnL 24h = 0 (income API empty).",
+    "All 9 near-misses (score>=2.5) were SKIP_breakout_shallow (depth 0.08-0.55 ATR, vr 0.6-1.66). Resolved: LINK short 09:15 SL ~18:00 (MFE +0.10R); OP short 09:15 SL 11:00 (MFE +0.28R, OP then rallied to -3.9R). Near-SL: ARB short 22:24 07/12 MAE -1.0R (touched SL zone), now -0.35R. Unresolved, none reached TP1: SEI long 12:22 MFE +0.61R now +0.30R; AVAX long 17:18 MFE +0.40R now -0.27R; AVAX long 18:16 MFE ~0R now -0.47R; OP long 17:18/18:16 MFE ~+0.4R now ~0R; INJ short 20:19 (rr 1.58, would also fail R:R) just started. Shallow filter saved at least 2R today, missed 0 winners.",
+    "Pattern: same symbol flipped direction within 8h (OP shallow short 09:15 then shallow long 17:18) -> in a low-volume range, shallow breakouts on both sides are noise. Confirms keeping the >=1.0 ATR depth rule; no loosening proposal.",
+    "Shallow-skip tracker: APT long 06/12 (0.3687/0.3278) max 0.3679 never above entry since, now -0.13R, open; ARB long 06/12 (0.1149/0.1011) now -0.69R, open. Cumulative resolved shallow cases: 1 win (SOL 04/12), 5 losses (BTC x2, DOGE 07/12, LINK 08/12, OP 08/12).",
+    "Ops: 21 scan records in 24h; 2 SKIP_no_data runs (11:18, 13:17) due to HTTP 418 ban on shared IP, ban expired 15:44; no scans 15:00-16:59. Mac egress offline all day."
    ],
    "changes": "none to code or entry rules; lessons only"
   }
