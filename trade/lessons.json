@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T20:59:42+07:00",
+ "updated": "2026-12-11T21:08:08+07:00",
  "trades": 10,
  "wins": 4,
  "losses": 6,
@@ -253,6 +253,52 @@
     "Pattern: same symbol flipped direction within 8h (OP shallow short 09:15 then shallow long 17:18) -> in a low-volume range, shallow breakouts on both sides are noise. Confirms keeping the >=1.0 ATR depth rule; no loosening proposal.",
     "Shallow-skip tracker: APT long 06/12 (0.3687/0.3278) max 0.3679 never above entry since, now -0.13R, open; ARB long 06/12 (0.1149/0.1011) now -0.69R, open. Cumulative resolved shallow cases: 1 win (SOL 04/12), 5 losses (BTC x2, DOGE 07/12, LINK 08/12, OP 08/12).",
     "Ops: 21 scan records in 24h; 2 SKIP_no_data runs (11:18, 13:17) due to HTTP 418 ban on shared IP, ban expired 15:44; no scans 15:00-16:59. Mac egress offline all day."
+   ],
+   "changes": "none to code or entry rules; lessons only"
+  },
+  {
+   "date": "2026-12-09",
+   "kind": "daily_self_review",
+   "regime": "BTC recovery: futures 46183 -> 49888 high, last ~49710 (+5% on the day), daily quote volume still low (~9B so far vs 14.6B on 08/12 and 37-53B on crash days). ETH 1401 -> 1479. Alts lagged BTC and printed shallow breakdowns while BTC rallied (divergence).",
+   "near_misses": 13,
+   "data_note": "Futures API read-only via shared box IP (Mac egress offline); no ban. 23 scan records in 24h; 14:23 run had 4 SKIP_no_data. Outcomes on futures 1h klines from scan time.",
+   "lessons": [
+    "No trades opened or closed; flat all day; wallet 10.04 USDT; realized PnL 24h = 0; no open orders or algo orders.",
+    "All 13 near-misses (score>=2.5) were SKIP_breakout_shallow (depth 0.07-0.80 ATR). Resolved: WIF short 07:23 (0.12 ATR) hit TP1 at 19:00, MFE 1.62R; BNB short 23:22 08/12 SL 05:00 (MFE 0R); 1000PEPE long 02:24 SL 10:00 (MFE 0.53R); LINK short 10:18 SL 17:00 (MFE 0.09R). Open: OP short 09:21 MFE 1.25R now +0.83R (rr 1.54 would fail R:R anyway); WIF 10:18 +0.65R; ARB 10:18 +0.34R; OP 10:18 +0.25R; LINK 00:21 -0.75R; TIA 10:18 -0.26R; WIF 18:16, APT 19:24, TIA 19:24 slightly negative. Net of resolved today: 1 win, 3 losses -> filter saved about 1.5-2R.",
+    "Shallow-skip cumulative tally (resolved): 2 wins (SOL 04/12, WIF 09/12), 8 losses. Still argues against loosening the >=1.0 ATR depth rule; no proposal.",
+    "Pattern: alt shorts against a rising BTC (BTC +5%) mostly failed or stalled; the one winner (WIF) came from a weak coin trending down on its own. Counter-BTC shorts in alts are low quality; existing rules already block these shallow ones, no tightening applied (sample too small).",
+    "Ops: scheduler alive, hourly scans 21:19 08/12 to 19:24 09/12 with no gap; Mac egress offline, shared IP used, no 418."
+   ],
+   "changes": "none to code or entry rules; lessons only"
+  },
+  {
+   "date": "2026-12-10",
+   "kind": "daily_self_review",
+   "regime": "Pump then fade: BTC futures rallied 47300 -> 51104 (09/12 19:00 to 10/12 00:00, +8%) then sold off to 47481 (10/12 16:00), now ~48090. 09/12 daily quote volume 20.8B; 10/12 so far 8.6B (low). Late-rally breakouts at range top failed.",
+   "near_misses": 9,
+   "data_note": "Read-only fetch via Mac egress; no ban. 22 scan records in 24h (no records in the 07:xx and 17:xx hours). Outcomes on futures 1h klines from scan time.",
+   "lessons": [
+    "No trades opened or closed; flat all day; wallet 10.04 USDT; realized PnL 24h = 0; no open orders or algo orders.",
+    "All 9 near-misses failed: 7 hit SL, 2 open in loss. Shallow skips: BTC long 22:19 09/12 (0.99 ATR, vr 3.16) SL 15:00 (MFE 0.30R); SOL long 22:19 (0.30 ATR) SL (MFE 0.18R); ETH long 23:24 (0.08 ATR) SL (MFE 0.03R); WIF short 01:24 (0.21 ATR) SL 11:00 after MFE 1.14R; OP short 01:24 (0.61 ATR) SL 13:00 (MFE 0.58R); TIA long 15:20 (0.02 ATR) SL 16:00; BNB short 16:15 (0.41 ATR) open -0.43R. Maker_would_cross skips (deep 1.37-1.44 ATR): AVAX long SL 02:00 (MFE 0.06R), XRP long open -0.56R. Filters saved about 7-8R.",
+    "BTC 22:19 was 0.99 ATR, 0.01 short of the 1.0 depth and BTC-led thresholds; it would have failed (SL). Confirms keeping the 1.0 ATR line exact; no rounding.",
+    "Pattern: breakouts after a +8% BTC move, at range top (rng_pos 0.8-0.92) late in the leg, gave almost no follow-through (MFE <= 0.3R) even with vr 2.5-4.6. Late-leg breakout quality is poor. Sample 1 day; logged as a watch item, no rule tightened yet.",
+    "Shallow-skip cumulative tally (resolved): 2 wins (SOL 04/12, WIF 09/12), 14 losses. Strongly argues against loosening depth; no proposal.",
+    "Ops: scheduler alive but no scan records in the 07:xx and 17:xx hours; Mac egress up for this review; no 418."
+   ],
+   "changes": "none to code or entry rules; lessons only"
+  },
+  {
+   "date": "2026-12-11",
+   "kind": "daily_self_review",
+   "regime": "Slow grind down on low volume: BTC futures ~48130 (10/12 21:00) -> low 46177 (11/12 14:00), now ~46476 (-3.4% over 24h). Daily quote volume 10/12 14.4B, 11/12 so far 6.1B (very low). Many shallow alt breakdowns followed BTC down.",
+   "near_misses": 12,
+   "data_note": "Read-only fetch via shared box IP (Mac egress offline); no ban during review. 21 scan records in 24h; 06:22, 07:21, 08:22, 09:21, 10:21, 13:21, 16:19 hit HTTP 418 / SKIP_no_data, and no records for 11:xx, 14:xx, 17:xx. Outcomes on futures 1h klines from scan time; TP1 = 1.5R.",
+   "lessons": [
+    "No trades opened or closed; flat all day; wallet 10.04 USDT; realized PnL 24h = 0 (income empty); no open orders or algo orders.",
+    "All 12 near-misses (score>=2.5) were SKIP_breakout_shallow shorts, depth 0.02-0.58 ATR. NEAR short 23:22 10/12 (0.27 ATR, vr 2.19) hit TP1 at 14:00, MFE 1.58R; NEAR short 01:24 (0.04 ATR) hit TP1 at 12:00, MFE 2.04R (same NEAR move counted twice). BTC short 15:23 (0.18 ATR) SL 18:00 and ETH short 15:23 (0.12 ATR) SL 17:00, MFE ~0. Still open in profit but below TP1: XRP 04:19 MFE 1.17R now +1.16R; ARB 04:19 MFE 1.10R now +0.50R (rr 1.61 fails R:R); SUI 04:19 MFE 1.05R now +0.67R; NEAR 05:24 MFE 1.01R now +0.58R (rr 1.9); BNB, AVAX, NEAR 04:19, DOGE +0.4 to +0.8R now.",
+    "Unlike 10/12, shallow breakdowns in the direction of a slowly falling BTC mostly worked or held profit. Shallow-skip cumulative tally (resolved): 4 wins (SOL 04/12, WIF 09/12, NEAR 10/12 x2 = one move), 16 losses. Still clearly against loosening the 1.0 ATR depth; no proposal.",
+    "Missed-scan check: during 418 gaps the only deep breakdown was TIA short 13:00 candle (depth ~1.3-1.5 ATR, vr ~7), which the 13:21 scan could not see (no_data, HIGH book skipped). Approx plan SL by bot formula: open, MFE 0.23R, MAE -0.78R, now -0.47R. SOL 14:00 breakdown depth ~0.95-1.01 ATR, MFE 0.06R, now -0.2R. So the missed scans cost no clear winner today.",
+    "Ops: shared IP 104.28.205.73 was banned (418) repeatedly 06:22-17:22 while Mac tunnel was down; about 9 of 24 hourly scans were blind. Lesson: scans depend on Mac egress; when the Mac is off the shared IP gets rate-limited. No code change; watch item."
    ],
    "changes": "none to code or entry rules; lessons only"
   }
