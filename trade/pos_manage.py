@@ -299,13 +299,16 @@ def manage_positions(sc, dry=False, log=print):
             s.pop('pending_limit', None); s['partial_fill'] = True; s['expiry_done'] = True; s['qty'] = abs(fnum(open_pos[sym]['positionAmt']))
             events.append({'event': 'MAKER_PARTIAL_' + why, 'sym': sym, 'filled': s['qty'], 'cancelled': len(ents)})
             continue
-        for a_ in [a_ for a_ in algos if a_.get('symbol') == sym]:
-            sc('/fapi/v1/algoOrder', {'symbol': sym, 'algoId': a_['algoId']}, 'DELETE')
-        # filled-and-closed already? leave journal path to handle; otherwise drop meta
+        # filled already? keep SL/TP and leave journal path to handle (2026-12-12: check fills BEFORE
+        # deleting algos; positionRisk can briefly miss a just-filled position)
         tr = sc('/fapi/v1/userTrades', {'symbol': sym, 'startTime': max(0, s.get('opened_ms', 0) - 60000), 'limit': 50}, 'GET')
-        if isinstance(tr, list) and tr:
+        if not isinstance(tr, list):
+            continue   # unknown: do nothing this cycle
+        if tr:
             s.pop('pending_limit', None)
             continue
+        for a_ in [a_ for a_ in algos if a_.get('symbol') == sym]:
+            sc('/fapi/v1/algoOrder', {'symbol': sym, 'algoId': a_['algoId']}, 'DELETE')
         events.append({'event': 'MAKER_CANCELLED_' + why, 'sym': sym, 'cancelled_entry': len(ents)})
         tg(f"{label(sym)} {sym}: huy lenh limit maker chua khop ({'qua 60 phut' if why == 'expired_60m' else 'gia da vuot TP1'}), da huy SL/TP kem theo.", dry)
         del st[sym]
@@ -456,8 +459,17 @@ def manage_positions(sc, dry=False, log=print):
             continue
         oo = sc('/fapi/v1/openOrders', {'symbol': sym}, 'GET')
         ents = [o for o in (oo if isinstance(oo, list) else []) if o.get('type') == 'LIMIT' and not o.get('reduceOnly')]
+        if not ents:
+            # entry limit gone (filled or cancelled): never strip SL/TP here; closed-trades path decides
+            continue
         for o in ents:
             sc('/fapi/v1/order', {'symbol': sym, 'orderId': o['orderId']}, 'DELETE')
+        tr = sc('/fapi/v1/userTrades', {'symbol': sym, 'startTime': max(0, s.get('opened_ms', 0) - 60000), 'limit': 50}, 'GET')
+        if not isinstance(tr, list) or tr:
+            # partial fill (or unknown): keep reduceOnly SL/TP for the filled part
+            s.pop('pending_limit', None); s['expiry_done'] = True
+            events.append({'event': 'MAKER_PARTIAL_invalid_level', 'sym': sym, 'cancelled_entry': len(ents)})
+            continue
         for a_ in [a_ for a_ in algos if a_.get('symbol') == sym]:
             sc('/fapi/v1/algoOrder', {'symbol': sym, 'algoId': a_['algoId']}, 'DELETE')
         events.append({'event': 'MAKER_CANCELLED_invalid_level', 'sym': sym, 'lvl': lvl, 'close': last_c, 'cancelled_entry': len(ents)})
@@ -503,6 +515,12 @@ def close_trade(sc, s, dry=False, log=print):
     tr = sc('/fapi/v1/userTrades', {'symbol': sym, 'startTime': max(0, s.get('opened_ms', 0) - 60000), 'limit': 500}, 'GET')
     if not isinstance(tr, list) or not tr:
         return None
+    # 2026-12-12 (ARB false close 11:33): positionRisk briefly missed a just-filled maker entry; userTrades
+    # had only the entry fill, so we journaled a fake CLOSE and deleted the live SL/TP (naked ~2h).
+    # Fills must show the position actually closed: never journal/clean up while entry qty > exit qty.
+    if still_open_by_fills(s, tr):
+        log(f"{sym}: fills show position still open (entry qty > exit qty); not journaling close")
+        return None
     rec = build_record(s, tr)
     if dry:
         return {'event': 'CLOSED_dry', **rec}
@@ -513,6 +531,16 @@ def close_trade(sc, s, dry=False, log=print):
     tg(f"{label(sym)} {sym} {rec['side']} da dong ({why}). Exit~{rec['exit']} PnL={rec['pnl_net']:+.2f} USDT "
        f"(giu {rec['held_min']:.0f} phut). Bai hoc moi: {les.get('last_change') or 'khong'}", dry)
     return {'event': 'CLOSED', **rec}
+
+def still_open_by_fills(s, tr):
+    """True when fills since opened_ms show more entry qty than exit qty (position not flat).
+    Adopted positions whose entry fills predate opened_ms (no entry fills) are not blocked."""
+    open_side = 'BUY' if s.get('side') == 'LONG' else 'SELL'
+    q_in = sum(fnum(t.get('qty')) for t in tr if t.get('side') == open_side)
+    q_out = sum(fnum(t.get('qty')) for t in tr if t.get('side') != open_side)
+    if q_in <= 0:
+        return False
+    return q_in - q_out > max(q_in * 1e-6, 1e-12)
 
 def build_record(s, tr):
     sym = s['symbol']; side = s['side']

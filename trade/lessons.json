@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T21:08:08+07:00",
+ "updated": "2026-12-12T21:06:40+07:00",
  "trades": 10,
  "wins": 4,
  "losses": 6,
@@ -301,6 +301,21 @@
     "Ops: shared IP 104.28.205.73 was banned (418) repeatedly 06:22-17:22 while Mac tunnel was down; about 9 of 24 hourly scans were blind. Lesson: scans depend on Mac egress; when the Mac is off the shared IP gets rate-limited. No code change; watch item."
    ],
    "changes": "none to code or entry rules; lessons only"
+  },
+  {
+   "date": "2026-12-12",
+   "kind": "daily_self_review",
+   "regime": "BTC V-reversal then slow weekend grind up: 11/12 21:00 dump to 45620.9 on 1318M quote vol, reclaimed 46687.8 the next hour; then 46.5k -> 47990 high (12/12 20:00), now ~47900. Daily quote volume 11/12 11.8B, 12/12 3.9B so far (very low, Saturday).",
+   "near_misses": 9,
+   "data_note": "Read-only fetch via shared box IP (Mac egress offline); no ban during review. 23 scan records in 24h; 13:24 scan blind (418), no 14:xx record. Outcomes on futures 1h klines from scan time; TP1 = 1.5R.",
+   "lessons": [
+    "Trades: 1 opened, 0 closed. ARBUSDT LONG BREAKOUT (lvl 0.09936, 1.13 ATR past, vr 1.77, rr 4.0) maker fill 0.10124 at 11:32, SL 0.09673, TP1 0.108, TP2 0.11926; peak 0.1043 at 12:00 (MFE 0.68R), then faded; mark ~0.0979 (-0.74R, uPnL ~-0.90 USDT) at review. Realized 24h: commission -0.0055, funding +0.0042. Wallet 10.0373.",
+    "BUG (fixed): 11:33 pos_watch saw no ARB in positionRisk right after the maker fill; userTrades had only the BUY fill, so close_trade journaled a fake CLOSE (exit null) and the closed-trades path DELETED the live SL/TP. ARB ran without SL/TP from 11:33 until 13:25:52 (re-placed at same triggers outside the bot). State was re-adopted as meta_missing (no sl/tp/setup/note), so +1R BE and breakout-invalidation management are not active for this position. The 1h close at 16:00 (0.09824) was below lvl 0.09936, so with metadata the bot would likely have flattened ~-0.67R.",
+    "Shallow-breakout skips during a flush-and-reclaim: 6/6 shorts at 21:20-22:20 11/12 (PEPE 0.79 ATR, WLD 0.66, APT 0.35, WIF 0.28, INJ 0.14, SUI 0.11) all hit SL at 00:00 after BTC reclaimed; MFE 0.56R at best. Skip was correct. Cumulative shallow tally: 4 wins / 22 losses. Keep 1.0 ATR.",
+    "Chase skip correct: AVAX long 12:17 (2.53 ATR past, vr 3.23) MFE 0.25R, now -0.45R. AVAX shallow long 11:17 (0.31 ATR, vr 0.78, rr 1.72) MFE 1.40R (just below 1.5R TP1), now back to ~0R; would at best have been a BE exit. OP shallow short 17:16 (0.06 ATR) open, MFE 0.32R.",
+    "Weekend low volume: the only deep breakout (ARB) failed after 0.68R; single data point, no rule change yet. Watch: deep breakouts on Saturday/Sunday with daily volume < 5B."
+   ],
+   "changes": "pos_manage.py: never journal a close or delete SL/TP while fills show entry qty > exit qty; maker-expiry and pending invalid-level paths check fills before deleting algos and never strip SL/TP when the entry limit is already gone. test_false_close.py added. Fake ARB journal row removed (lessons counts restored to 10 trades/6 losses/-3.3659). No entry-rule or risk change."
   }
  ],
  "last_change": null
